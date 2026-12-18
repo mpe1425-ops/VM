@@ -1,16 +1,39 @@
 {
   "rules": {
-    "rooms": {
+    ".read": false,
+    ".write": false,
+    "roomsV4": {
       "$room": {
         ".read": "auth != null",
-        ".write": "auth != null && data.child('owner').val() === auth.uid && !newData.exists()",
         "owner": {
-          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+          ".write": "auth != null && $room.matches(/^[a-f0-9-]{36}$/) && !data.exists() && !data.parent().child('closed').exists() && newData.val() === auth.uid",
+          ".validate": "newData.isString()"
         },
-        "photos": {
+        "closed": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && newData.val() === true",
+          ".validate": "newData.val() === true"
+        },
+        "participants": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && !newData.exists() && !newData.parent().child('slots').exists() && newData.parent().child('closed').val() === true",
+          "$uid": {
+            ".write": "auth != null && data.parent().parent().child('owner').exists() && ((auth.uid === $uid && newData.exists() && data.parent().parent().child('closed').val() !== true && newData.child('slot').isString() && (!data.exists() || newData.child('slot').val() === data.child('slot').val()) && newData.parent().parent().child('slots').child(newData.child('slot').val()).val() === $uid) || (data.exists() && !newData.exists() && (auth.uid === $uid || data.parent().parent().child('owner').val() === auth.uid) && !newData.parent().parent().child('slots').child(data.child('slot').val()).exists()))",
+            ".validate": "newData.hasChildren(['slot', 'image'])",
+            "slot": {
+              ".validate": "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]?|[1-5][0-9][0-9])$/)"
+            },
+            "image": {
+              ".validate": "newData.isString() && newData.val().length <= 100000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "slots": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && !newData.exists() && !newData.parent().child('participants').exists() && newData.parent().child('closed').val() === true",
           "$slot": {
-            ".write": "auth != null && data.parent().parent().child('owner').exists() && ((!data.exists() && $slot.matches(/^([0-9]|[1-3][0-9]|4[0-4])$/) && newData.exists()) || (data.parent().parent().child('owner').val() === auth.uid && !newData.exists()))",
-            ".validate": "newData.isString() && newData.val().length <= 100000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/)"
+            ".write": "auth != null && $slot.matches(/^(0|[1-9][0-9]?|[1-5][0-9][0-9])$/) && data.parent().parent().child('owner').exists() && ((!data.exists() && newData.val() === auth.uid && data.parent().parent().child('closed').val() !== true && newData.parent().parent().child('participants').child(auth.uid).child('slot').val() === $slot) || (data.exists() && !newData.exists() && (data.val() === auth.uid || data.parent().parent().child('owner').val() === auth.uid) && !newData.parent().parent().child('participants').child(data.val()).exists()))",
+            ".validate": "newData.isString()"
           }
         }
       }

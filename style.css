@@ -42,3 +42,18 @@ p{margin:5px;font-size:14px}button{padding:9px 12px;font-size:13px}}
 #zoom{display:block!important;accent-color:#ffd17a;width:55%;height:34px}
 #photo :is(#retry,#reset,#switch,label){background:#390712;color:#ffe4ad;border:1px solid #ffc87577}
 #photo #status:empty{display:none}
+
+/* Версия 3: компактные шары, до 200 фото. */
+.ball{border:clamp(1px,.12vw,2px) solid #ffdc80;box-shadow:0 0 0 1px #976126,0 2px 6px #1009;object-fit:cover}
+#myPhotoBtn{background:#360b14;border:1px solid #ffc87577;color:#ffe4ad}
+#panel{width:min(94%,650px);max-height:88dvh;overflow:auto}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;max-height:52dvh;overflow:auto;padding:8px}
+#list button{border:0;background:transparent;padding:0;margin:0;border-radius:50%;aspect-ratio:1;display:grid;place-items:center}
+#list button:focus-visible{outline:2px solid #fff3cc}
+#list img{width:100%;margin:0;aspect-ratio:1;object-fit:cover;box-shadow:0 0 0 1px #976126;border:2px solid #ffdc80}
+#clearBtn{background:#521323;color:#fff4d8;border:1px solid #ffc87577;margin-top:18px}
+
+/* Версия 4: изменение размеров на каждой ступени из 30 фото. */
+#tree{transform:translate(-50%,-50%) scale(var(--tree-scale,.60));transform-origin:50% 50%;transition:transform .75s cubic-bezier(.22,.75,.22,1)}
+.ball{transition:left .7s ease,top .7s ease,width .7s ease;animation:drop .8s ease-out;border:clamp(1px,.1vw,2px) solid #ffdc80}
+@media(prefers-reduced-motion:reduce){#tree,.ball{transition:none;animation:none}}
