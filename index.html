@@ -4,14 +4,27 @@
 <main>
 <header>✧　 НОВОГОДНИЙ ВЕЧЕР　 ✧<h1>Ёлка гостей</h1><span id="count"></span></header>
 <div id="tree"><canvas width="1100" height="1300"></canvas><div id="balls"></div></div>
-<aside><div id="qr"></div><p id="hint">Деморежим • этот браузер</p><button id="add">＋ Добавить фото</button><button id="linkBtn" hidden>Скопировать ссылку</button></aside>
+<aside><div id="qr"></div><p id="hint">Деморежим • этот браузер</p><button id="add">Сделать селфи</button><button id="linkBtn" hidden>Скопировать ссылку</button></aside>
 <footer><button id="manage">Управление</button> <button id="full">На весь экран</button></footer>
 </main>
 <dialog id="photo"><button class="close">×</button><h2>Ваш шар на ёлке</h2>
-<img id="preview" alt="" hidden><label>Сделать селфи<input type="file" accept="image/*" capture="user"></label>
-<label>Выбрать фото<input type="file" accept="image/*"></label>
+<div id="shoot" hidden>
+<video id="camera" autoplay muted playsinline></video>
+<button id="snap" disabled>Снять</button><button id="switch">Сменить камеру</button></div>
+<div id="edit" hidden>
+<canvas id="crop" width="512" height="512" aria-label="Фрагмент фотографии для шара"></canvas>
+<p>Двигайте фото и меняйте масштаб двумя пальцами или ползунком.</p>
+<div class="scale"><button id="less" aria-label="Уменьшить">−</button>
+<input id="zoom" type="range" min="1" max="5" step=".01" aria-label="Масштаб">
+<button id="more" aria-label="Увеличить">+</button></div>
+<button id="reset">Сбросить</button>
+</div>
+<p id="status" role="status"></p>
+<button id="retry">Открыть камеру</button>
+<label id="native" hidden>Снять телефоном<input type="file" accept="image/*" capture="user"></label>
+<label>Из галереи<input type="file" accept="image/*"></label>
 <p id="notice">После отправки фото смогут увидеть все участники по ссылке.</p>
 <button id="send" disabled>Отправить на ёлку</button></dialog>
 <dialog id="panel"><button class="close">×</button><h2>Управление</h2><p>Нажмите на фото, чтобы снять шар.</p><div id="list"></div><button id="clearBtn">Завершить и удалить все фото</button></dialog>
 <div id="msg" role="status"></div>
-<script src="config.js"></script><script src="tree.js"></script><script src="app.js"></script></html>
+<script src="config.js"></script><script src="tree.js"></script><script src="editor.js"></script><script src="app.js"></script></html>

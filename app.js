@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const guest=location.hash.slice(1), live=!!window.firebaseConfig
-let room,photos={},jpeg,busy=false,timer
+let room,photos={},busy=false,timer
 const slots=[]
 for(let row=0;row<9;row++)
  for(let j=0;j<=row;j++) slots.push([50+(j-row/2)*9.65,18+row*9])
@@ -36,9 +36,11 @@ function render(data){
 function save(data){
  localStorage.setItem('treeDemo',JSON.stringify(data));render(data)
 }
-function openPhoto(){
+function openPhoto(useCamera=true){
  $('notice').textContent=live?'Фото будет видно на общем экране и по ссылке. Отправляйте только с согласия людей в кадре.':'Демо • фото останется в этом браузере.'
  $('photo').showModal()
+ if(useCamera) editor.start()
+ else editor.ready()
 }
 $('add').onclick=openPhoto
 $('manage').onclick=()=>$('panel').showModal()
@@ -48,22 +50,10 @@ $('full').onclick=async()=>{
 }
 document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'Свернуть':'На весь экран'
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.close())
-document.querySelectorAll('input').forEach(input=>input.onchange=async()=>{
- const file=input.files[0];if(!file)return
- input.value='';$('send').disabled=true
- const url=URL.createObjectURL(file)
- try{
-  let im=new Image();im.src=url;await im.decode()
-  let c=document.createElement('canvas');c.width=c.height=256
-  let w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h)
-  c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,256,256)
-  jpeg=c.toDataURL('image/jpeg',.77)
-  $('preview').src=jpeg;$('preview').hidden=false;$('send').disabled=false
- }catch{$('notice').textContent='Не удалось открыть фото. Выберите JPEG или PNG.'}
- finally{URL.revokeObjectURL(url)}
-})
 $('send').onclick=async()=>{
- if(busy||!jpeg)return
+ if(busy)return
+ const jpeg=editor.result()
+ if(!jpeg)return
  busy=true;$('send').disabled=true
  try{
   if(live){
@@ -76,9 +66,9 @@ $('send').onclick=async()=>{
    if(Object.keys(photos).length>=45)throw Error()
    save({...photos,[Date.now()]:jpeg})
   }
-  jpeg=null;$('preview').hidden=true;$('photo').close();message('Ваш шар на ёлке!')
+  $('photo').close();message('Ваш шар на ёлке!')
  }catch{$('notice').textContent='Не удалось отправить. Проверьте сеть. Возможно, ёлка заполнена, вечер завершён или вы уже отправляли фото.'}
- finally{busy=false;$('send').disabled=!jpeg}
+ finally{busy=false;$('send').disabled=$('edit').hidden}
 }
 $('clearBtn').onclick=async()=>{
  if(!confirm('Удалить все фотографии без возможности восстановления?'))return
@@ -117,7 +107,7 @@ async function start(){
   $('manage').hidden=true
   if(!(await room.child('owner').get()).exists()){$('hint').textContent='Вечер завершён';return}
   $('hint').textContent='Добавьте своё фото'
-  openPhoto()
+  openPhoto(false)
  }
  $('add').disabled=false
  room.child('photos').on('value',snap=>render(snap.val()),()=>message('Нет доступа к фото'))
