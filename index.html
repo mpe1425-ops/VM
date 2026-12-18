@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ёлка гостей</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>✧　 НОВОГОДНИЙ ВЕЧЕР　 ✧<h1>Ёлка гостей</h1><span id="count"></span></header>
+<div id="tree"><canvas width="1100" height="1300"></canvas><div id="balls"></div></div>
+<aside><div id="qr"></div><p id="hint">Деморежим • этот браузер</p><button id="add">＋ Добавить фото</button><button id="linkBtn" hidden>Скопировать ссылку</button></aside>
+<footer><button id="manage">Управление</button> <button id="full">На весь экран</button></footer>
+</main>
+<dialog id="photo"><button class="close">×</button><h2>Ваш шар на ёлке</h2>
+<img id="preview" alt="" hidden><label>Сделать селфи<input type="file" accept="image/*" capture="user"></label>
+<label>Выбрать фото<input type="file" accept="image/*"></label>
+<p id="notice">После отправки фото смогут увидеть все участники по ссылке.</p>
+<button id="send" disabled>Отправить на ёлку</button></dialog>
+<dialog id="panel"><button class="close">×</button><h2>Управление</h2><p>Нажмите на фото, чтобы снять шар.</p><div id="list"></div><button id="clearBtn">Завершить и удалить все фото</button></dialog>
+<div id="msg" role="status"></div>
+<script src="config.js"></script><script src="tree.js"></script><script src="app.js"></script></html>

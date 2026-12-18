@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && data.child('owner').val() === auth.uid && !newData.exists()",
+        "owner": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "photos": {
+          "$slot": {
+            ".write": "auth != null && data.parent().parent().child('owner').exists() && ((!data.exists() && $slot.matches(/^([0-9]|[1-3][0-9]|4[0-4])$/) && newData.exists()) || (data.parent().parent().child('owner').val() === auth.uid && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length <= 100000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/)"
+          }
+        }
+      }
+    }
+  }
+}
